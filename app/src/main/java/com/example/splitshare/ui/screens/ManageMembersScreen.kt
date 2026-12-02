@@ -1,6 +1,5 @@
 package com.example.splitshare.ui.screens
 
-import android.widget.Spinner
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -37,8 +35,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.splitshare.domain.model.SyncStatus
+import com.example.splitshare.ui.components.InitialAvatar
+import com.example.splitshare.ui.components.SyncStatusBadge
 import com.example.splitshare.viewmodel.AppViewModelProvider
 import com.example.splitshare.viewmodel.ManageMembersViewModel
+import com.example.splitshare.viewmodel.MemberRow
 
 /** S7 Manage members (US5): add/remove participants. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,7 +50,7 @@ fun ManageMembersScreen(
     viewModel: ManageMembersViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var showAlertDialog by remember { mutableStateOf(false) }
+    var memberToRemove by remember { mutableStateOf<MemberRow?>(null) }
 
     Scaffold(
         modifier = modifier,
@@ -78,19 +79,18 @@ fun ManageMembersScreen(
             LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
                 items(uiState.members, key = { it.personId }) { member ->
                     ListItem(
-                        headlineContent = { Text(member.name) },
+                        headlineContent = { Text(member.name, style = MaterialTheme.typography.titleMedium) },
+                        leadingContent = { InitialAvatar(name = member.name, size = 40.dp) },
                         supportingContent = {
-                            when(member.syncStatus) {
-                                SyncStatus.SYNCED -> Text(member.email)
-                                SyncStatus.FAILED -> Text("SYNC FAILED")
-                                else -> Text("Syncing")
-                            } },
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(member.email)
+                                if (member.syncStatus != SyncStatus.SYNCED) SyncStatusBadge(member.syncStatus)
+                            }
+                        },
                         trailingContent = {
                             when(member.syncStatus) {
                                 SyncStatus.SYNCED ->
-                                    IconButton(onClick = { /*viewModel.removeParticipant(member.personId)*/
-                                            showAlertDialog = true
-                                        }) {
+                                    IconButton(onClick = { memberToRemove = member }) {
                                         Icon(Icons.Default.Delete, contentDescription = "Remove ${member.name}")
                                     }
                                 else -> null
@@ -101,7 +101,7 @@ fun ManageMembersScreen(
             }
 
             HorizontalDivider()
-            Text(text = "Add participant", style = MaterialTheme.typography.titleMedium)
+            Text(text = "Add a member by email", style = MaterialTheme.typography.titleMedium)
 
             OutlinedTextField(
                 value = uiState.newPersonEmail,
@@ -114,20 +114,28 @@ fun ManageMembersScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(onClick = viewModel::addParticipant, modifier = Modifier.fillMaxWidth()) {
-                Text("Add")
+                Text("Add to group")
             }
         }
     }
-    if (showAlertDialog) {
+    memberToRemove?.let { member ->
         AlertDialog(
-            onDismissRequest = { showAlertDialog = false },
-            title = { Text("Alert") },
-            text = { Text("This functionality is not yet implemented") },
+            onDismissRequest = { memberToRemove = null },
+            title = { Text("Remove ${member.name}?") },
+            text = { Text("They stay in the expense history. Members with an outstanding balance can't be removed.") },
             confirmButton = {
-                TextButton(onClick = { showAlertDialog = false }) {
-                    Text("OK")
+                TextButton(onClick = {
+                    viewModel.removeParticipant(member.personId)
+                    memberToRemove = null
+                }) {
+                    Text("Remove")
                 }
-            }
+            },
+            dismissButton = {
+                TextButton(onClick = { memberToRemove = null }) {
+                    Text("Cancel")
+                }
+            },
         )
     }
 }

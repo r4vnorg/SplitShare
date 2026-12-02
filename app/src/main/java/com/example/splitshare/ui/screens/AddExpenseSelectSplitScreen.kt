@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.splitshare.ui.components.InitialAvatar
 import com.example.splitshare.viewmodel.AddExpenseViewModel
 import com.example.splitshare.viewmodel.SplitMode
 
@@ -46,7 +47,7 @@ fun AddExpenseSelectSplitScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Split expense") },
+                title = { Text("Split expense · 2 of 2") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -89,7 +90,8 @@ fun AddExpenseSelectSplitScreen(
                             checked = member.isSelected,
                             onCheckedChange = { viewModel.toggleMemberSelected(member.personId) },
                         )
-                        Text(text = member.name, modifier = Modifier.weight(1f))
+                        InitialAvatar(name = member.name, size = 32.dp)
+                        Text(text = member.name, modifier = Modifier.weight(1f).padding(start = 12.dp))
                         if (member.isSelected && uiState.splitMode == SplitMode.CUSTOM) {
                             OutlinedTextField(
                                 value = member.shareText,
@@ -106,7 +108,7 @@ fun AddExpenseSelectSplitScreen(
             }
 
             Button(onClick = { viewModel.saveSplit(onSaved) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Save")
+                Text("Save expense")
             }
         }
     }

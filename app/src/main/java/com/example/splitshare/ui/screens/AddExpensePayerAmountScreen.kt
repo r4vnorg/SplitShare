@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.splitshare.viewmodel.AddExpenseViewModel
+import com.example.splitshare.ui.components.InitialAvatar
 import com.example.splitshare.viewmodel.AppViewModelProvider
 
 /** S8 Add expense, step 1 of 2 (US6): who paid and how much. */
@@ -50,7 +51,7 @@ fun AddExpensePayerAmountScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Add expense") },
+                title = { Text("Add expense · 1 of 2") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -66,7 +67,7 @@ fun AddExpensePayerAmountScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(text = "Who paid?", style = MaterialTheme.typography.titleMedium)
+            Text(text = "Who paid?", style = MaterialTheme.typography.titleLarge)
             if (uiState.payerError != null) {
                 Text(text = uiState.payerError.orEmpty(), color = MaterialTheme.colorScheme.error)
             }
@@ -87,11 +88,14 @@ fun AddExpensePayerAmountScreen(
                     ) {
                         RadioButton(selected = selected, onClick = null)
                         Spacer(Modifier.width(8.dp))
-                        Text(participant.person.name)
+                        InitialAvatar(name = participant.person.name, size = 32.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text(participant.person.name, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
 
+            Text(text = "How much?", style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(
                 value = uiState.amountText,
                 onValueChange = viewModel::onAmountChange,
@@ -107,7 +111,7 @@ fun AddExpensePayerAmountScreen(
                 onClick = { if (viewModel.validatePayerAndAmount()) onNext() },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Next")
+                Text("Next: choose how to split")
             }
         }
     }
