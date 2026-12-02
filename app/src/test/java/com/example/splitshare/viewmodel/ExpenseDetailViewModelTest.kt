@@ -5,7 +5,7 @@ import com.example.splitshare.data.FakeExpenseRepository
 import com.example.splitshare.data.FakeGroupRepository
 import com.example.splitshare.domain.model.Expense
 import com.example.splitshare.domain.model.ExpenseSplit
-import com.example.splitshare.domain.model.ParticipantWithPerson
+import com.example.splitshare.data.participantWithPerson
 import com.example.splitshare.domain.model.Person
 import com.example.splitshare.domain.model.SyncStatus
 import org.junit.Assert.assertEquals
@@ -50,8 +50,8 @@ class ExpenseDetailViewModelTest {
     fun uiStateResolvesPayerAndSplitNamesFromParticipants() {
         groupRepository.emitParticipants(
             listOf(
-                ParticipantWithPerson(Person("p1", "Alice", "a@x.com", ""), true),
-                ParticipantWithPerson(Person("p2", "Bob", "b@x.com", ""), true),
+                participantWithPerson(Person("p1", "Alice", "a@x.com", "")),
+                participantWithPerson(Person("p2", "Bob", "b@x.com", "")),
             )
         )
         expenseRepository.emitExpenses(listOf(expense(SyncStatus.SYNCED)))

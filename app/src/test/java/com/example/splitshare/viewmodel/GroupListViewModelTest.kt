@@ -1,7 +1,11 @@
 package com.example.splitshare.viewmodel
 
 import com.example.splitshare.data.FakeGroupRepository
-import com.example.splitshare.domain.model.GroupSummary
+import com.example.splitshare.domain.model.Group
+import com.example.splitshare.domain.model.GroupInfo
+import com.example.splitshare.domain.model.SyncStatus
+import com.example.splitshare.data.participantWithPerson
+import com.example.splitshare.domain.model.Person
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,6 +13,11 @@ import org.junit.Rule
 import org.junit.Test
 
 class GroupListViewModelTest {
+
+    private fun groupInfo(id: String, name: String, memberCount: Int) = GroupInfo(
+        group = Group(id, name, description = "", createdAt = 0L, syncStatus = SyncStatus.SYNCED),
+        participants = (1..memberCount).map { participantWithPerson(Person("p$it", "P$it", "p$it@x.com", ""), id).participant },
+    )
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -24,11 +33,11 @@ class GroupListViewModelTest {
     @Test
     fun uiStateReflectsRepositoryGroups() {
         val repository = FakeGroupRepository()
-        repository.emitGroups(listOf(GroupSummary("g1", "Cabin trip", 3)))
+        repository.emitGroups(listOf(groupInfo("g1", "Cabin trip", 3)))
 
         val viewModel = GroupListViewModel(repository)
 
-        assertEquals(listOf(GroupSummary("g1", "Cabin trip", 3)), viewModel.uiState.value.groups)
+        assertEquals(listOf(groupInfo("g1", "Cabin trip", 3)), viewModel.uiState.value.groups)
     }
 
     @Test
@@ -36,7 +45,7 @@ class GroupListViewModelTest {
         val repository = FakeGroupRepository()
         val viewModel = GroupListViewModel(repository)
 
-        repository.emitGroups(listOf(GroupSummary("g1", "Cabin trip", 1)))
+        repository.emitGroups(listOf(groupInfo("g1", "Cabin trip", 1)))
 
         assertEquals(1, viewModel.uiState.value.groups.size)
     }

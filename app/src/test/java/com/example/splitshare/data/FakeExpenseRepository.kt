@@ -2,6 +2,7 @@ package com.example.splitshare.data
 
 import com.example.splitshare.domain.model.Expense
 import com.example.splitshare.domain.model.SyncStatus
+import com.example.splitshare.network.NetworkStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -22,6 +23,11 @@ class FakeExpenseRepository : ExpenseRepository {
 
     override fun observeExpense(expenseId: String): Flow<Expense?> =
         expensesFlow.map { expenses -> expenses.find { it.id == expenseId } }
+
+    override fun observeWithSync(
+        groupId: String,
+        pollIntervalMillis: Long,
+    ): Flow<NetworkStatus<List<Expense>>> = expensesFlow.map { NetworkStatus.Success(it) }
 
     override suspend fun addExpense(
         groupId: String,
