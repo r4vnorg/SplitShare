@@ -112,7 +112,7 @@ fun GroupDetailScreen(
                     if (uiState.expenses.isEmpty() && !uiState.isLoading) {
                         EmptyState(
                             title = "No expenses yet",
-                            hint = "Tap + to add the first one. It's saved on your phone right away, even offline.",
+                            hint = "Tap \"Add expense\" to record the first one. It is saved on your phone right away, even offline.",
                         )
                     } else {
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
