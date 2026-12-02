@@ -6,7 +6,7 @@ import com.example.splitshare.data.FakeGroupRepository
 import com.example.splitshare.data.FakePersonRepository
 import com.example.splitshare.domain.model.Expense
 import com.example.splitshare.domain.model.ExpenseSplit
-import com.example.splitshare.domain.model.Participant
+import com.example.splitshare.data.participantWithPerson
 import com.example.splitshare.domain.model.Person
 import com.example.splitshare.domain.model.SyncStatus
 import org.junit.Assert.assertEquals
@@ -35,7 +35,7 @@ class ManageMembersViewModelTest {
     @Test
     fun membersReflectActiveParticipants() {
         groupRepository.emitParticipants(
-            listOf(Participant(Person("p1", "Alice", "alice@example.com", ""), isActive = true))
+            listOf(participantWithPerson(Person("p1", "Alice", "alice@example.com", "")))
         )
 
         val viewModel = viewModel()
@@ -46,7 +46,7 @@ class ManageMembersViewModelTest {
 
     @Test
     fun removingAMemberWithZeroBalanceSucceeds() {
-        groupRepository.emitParticipants(listOf(Participant(Person("p1", "Alice", "a@x.com", ""), true)))
+        groupRepository.emitParticipants(listOf(participantWithPerson(Person("p1", "Alice", "a@x.com", ""))))
         expenseRepository.emitExpenses(emptyList())
 
         val viewModel = viewModel()
@@ -58,7 +58,7 @@ class ManageMembersViewModelTest {
 
     @Test
     fun removingAMemberWithNonZeroBalanceIsBlocked() {
-        groupRepository.emitParticipants(listOf(Participant(Person("p1", "Alice", "a@x.com", ""), true)))
+        groupRepository.emitParticipants(listOf(participantWithPerson(Person("p1", "Alice", "a@x.com", ""))))
         expenseRepository.emitExpenses(
             listOf(
                 Expense(
@@ -82,44 +82,35 @@ class ManageMembersViewModelTest {
     }
 
     @Test
-    fun blankNameBlocksAddingAParticipant() {
+    fun invalidEmailBlocksAddingAParticipant() {
         val viewModel = viewModel()
-        viewModel.onNewPersonNameChange("")
-        viewModel.onNewPersonEmailChange("new@example.com")
+        viewModel.onNewPersonEmailChange("not-an-email")
 
         viewModel.addParticipant()
 
-        assertEquals("Name is required", viewModel.uiState.value.nameError)
-        assertTrue(personRepository.people.isEmpty())
+        assertEquals("Enter a valid email", viewModel.uiState.value.emailError)
         assertTrue(groupRepository.addedParticipants.isEmpty())
     }
 
     @Test
-    fun validInputAddsParticipantAndClearsForm() {
+    fun changingTheEmailClearsItsError() {
         val viewModel = viewModel()
-        viewModel.onNewPersonNameChange("Bob")
+        viewModel.onNewPersonEmailChange("")
+        viewModel.addParticipant()
+        assertEquals("Email is required", viewModel.uiState.value.emailError)
+
         viewModel.onNewPersonEmailChange("bob@example.com")
 
-        viewModel.addParticipant()
-
-        assertEquals(1, groupRepository.addedParticipants.size)
-        assertEquals("Bob", groupRepository.addedParticipants.single().second.name)
-        assertEquals(groupId, groupRepository.addedParticipants.single().first)
-        assertEquals("", viewModel.uiState.value.newPersonName)
+        assertNull(viewModel.uiState.value.emailError)
     }
 
     @Test
-    fun addingAParticipantWithAnExistingEmailReusesThePerson() {
+    fun validEmailAddsParticipantToTheGroup() {
         val viewModel = viewModel()
-        viewModel.onNewPersonNameChange("Bob")
         viewModel.onNewPersonEmailChange("bob@example.com")
+
         viewModel.addParticipant()
 
-        viewModel.onNewPersonNameChange("Bobby")
-        viewModel.onNewPersonEmailChange("Bob@Example.com")
-        viewModel.addParticipant()
-
-        assertEquals(1, personRepository.people.size)
-        assertEquals(2, groupRepository.addedParticipants.size)
+        assertEquals(listOf(groupId to "bob@example.com"), groupRepository.addedParticipants)
     }
 }

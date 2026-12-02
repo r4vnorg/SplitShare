@@ -1,11 +1,10 @@
 package com.example.splitshare.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
-import com.example.splitshare.data.FakeExpenseRepository
 import com.example.splitshare.data.FakeGroupRepository
 import com.example.splitshare.domain.model.Expense
 import com.example.splitshare.domain.model.ExpenseSplit
-import com.example.splitshare.domain.model.Participant
+import com.example.splitshare.data.participantWithPerson
 import com.example.splitshare.domain.model.Person
 import com.example.splitshare.domain.model.SyncStatus
 import com.example.splitshare.data.FakeReminderRepository
@@ -22,7 +21,6 @@ class GroupDetailViewModelTest {
 
     private val groupId = "g1"
     private val groupRepository = FakeGroupRepository()
-    private val expenseRepository = FakeExpenseRepository()
     private val reminderRepository = FakeReminderRepository()
 
     private val alice = Person("p1", "Alice", "alice@example.com", "")
@@ -30,8 +28,8 @@ class GroupDetailViewModelTest {
 
     /** Alice paid 200, split evenly: Alice is owed 100, Bob owes 100. */
     private fun aliceIsOwedByBob() {
-        groupRepository.emitParticipants(listOf(Participant(alice, true), Participant(bob, true)))
-        expenseRepository.emitExpenses(
+        groupRepository.emitParticipants(listOf(participantWithPerson(alice), participantWithPerson(bob)))
+        groupRepository.emitExpenses(
             listOf(
                 Expense("e1", groupId, "Dinner", 200L, "p1", 0L, SyncStatus.SYNCED,
                     listOf(ExpenseSplit("p1", 100L), ExpenseSplit("p2", 100L)))
@@ -42,7 +40,6 @@ class GroupDetailViewModelTest {
     private fun viewModel() = GroupDetailViewModel(
         savedStateHandle = SavedStateHandle(mapOf("groupId" to groupId)),
         groupRepository = groupRepository,
-        expenseRepository = expenseRepository,
         reminderRepository = reminderRepository,
         currentUserEmail = flowOf("alice@example.com"),
     )
@@ -67,9 +64,9 @@ class GroupDetailViewModelTest {
     @Test
     fun expenseSummaryResolvesPayerNameFromParticipants() {
         groupRepository.emitParticipants(
-            listOf(Participant(Person("p1", "Alice", "alice@example.com", ""), isActive = true))
+            listOf(participantWithPerson(Person("p1", "Alice", "alice@example.com", "")))
         )
-        expenseRepository.emitExpenses(
+        groupRepository.emitExpenses(
             listOf(
                 Expense(
                     id = "e1",
@@ -107,8 +104,7 @@ class GroupDetailViewModelTest {
         val bobViewModel = GroupDetailViewModel(
             savedStateHandle = SavedStateHandle(mapOf("groupId" to groupId)),
             groupRepository = groupRepository,
-            expenseRepository = expenseRepository,
-            reminderRepository = reminderRepository,
+                reminderRepository = reminderRepository,
             currentUserEmail = flowOf("bob@example.com"),
         )
 
