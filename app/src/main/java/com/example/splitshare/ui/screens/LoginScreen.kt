@@ -1,26 +1,22 @@
 package com.example.splitshare.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.splitshare.ui.components.AuthLayout
 import com.example.splitshare.viewmodel.AppViewModelProvider
 import com.example.splitshare.viewmodel.LoginViewModel
 
-/** S1 Login (US3). */
+/** S1 Login (US3): log in with an existing profile, or choose to sign up. */
 @Composable
 fun LoginScreen(
     onLoggedIn: () -> Unit,
@@ -30,15 +26,11 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    AuthLayout(
+        title = "Welcome to SplitShare",
+        subtitle = "Split shared expenses with your friends, even when you're offline.",
+        modifier = modifier,
     ) {
-        Text(text = "SplitShare", style = MaterialTheme.typography.headlineMedium)
-        Text(text = "Log in with the email on your profile.")
-
         OutlinedTextField(
             value = uiState.email,
             onValueChange = viewModel::onEmailChange,
@@ -57,12 +49,12 @@ fun LoginScreen(
             Text("Log in")
         }
 
-        Button(
-            onClick = { onCreateProfile() },
+        Text(text = "New to SplitShare?", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+        OutlinedButton(
+            onClick = onCreateProfile,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Create profile")
+            Text("Sign up")
         }
-
     }
 }

@@ -9,8 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
@@ -34,10 +34,14 @@ class MainActivity() : ComponentActivity() {
                         requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 }
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                // Each screen's own Scaffold/TopAppBar handles the system bar insets; padding here too
+                // would double the gap above the top bar.
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
                     AppNavigation(
                         navController = rememberNavController(),
-                        modifier = Modifier.padding(innerPadding),
                         hasUser = runBlocking { container.authProvider.hasUser() }
                     )
                 }

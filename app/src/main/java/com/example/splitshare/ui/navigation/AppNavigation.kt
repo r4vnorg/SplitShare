@@ -57,23 +57,26 @@ fun AppNavigation(
         }
         composable(Routes.VIEW_PROFILE) {
             UserDetailScreen(
-                afterLogout = logOut
+                onBack = { navController.popBackStack() },
+                afterLogout = logOut,
             )
         }
         composable(Routes.GROUP_LIST) {
             GroupListScreen(
                 onCreateGroup = { navController.navigate(Routes.CREATE_GROUP) },
                 onGroupClick = { groupId -> navController.navigate(Routes.groupDetail(groupId)) },
-                // TODO US2: navigate to Profile & notification settings once it exists.
                 onProfileClick = { navController.navigate(Routes.VIEW_PROFILE) },
             )
         }
         composable(Routes.CREATE_GROUP) {
-            CreateGroupScreen(onSaved = {
-                navController.navigate(Routes.GROUP_LIST) {
-                    popUpTo(Routes.CREATE_GROUP) { inclusive = true }
-                }
-            })
+            CreateGroupScreen(
+                onBack = { navController.popBackStack() },
+                onSaved = {
+                    navController.navigate(Routes.GROUP_LIST) {
+                        popUpTo(Routes.CREATE_GROUP) { inclusive = true }
+                    }
+                },
+            )
         }
         composable(
             route = Routes.GROUP_DETAIL,

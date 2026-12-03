@@ -5,7 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -19,21 +26,41 @@ import com.example.splitshare.viewmodel.AppViewModelProvider
 import com.example.splitshare.viewmodel.CreateGroupViewModel
 
 /** S5 Create group (US4): name and description for a new shared occasion. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateGroupScreen(                                                                                                                                                                                                                                            
+fun CreateGroupScreen(
     onSaved: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CreateGroupViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = { Text("New group") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
+            .padding(innerPadding)
             .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(text = "Create group", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            text = "Give your group a name, then add the people you share costs with.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         OutlinedTextField(
             value = uiState.name,
@@ -54,7 +81,8 @@ fun CreateGroupScreen(
         )
 
         Button(onClick = { viewModel.save(onSaved) }, modifier = Modifier.fillMaxWidth()) {
-            Text("Save")
+            Text("Create group")
         }
+    }
     }
 }

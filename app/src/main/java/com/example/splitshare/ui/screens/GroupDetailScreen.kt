@@ -1,6 +1,7 @@
 package com.example.splitshare.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -10,7 +11,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -32,6 +35,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.splitshare.domain.MoneyFormatter
+import com.example.splitshare.domain.model.SyncStatus
+import com.example.splitshare.ui.components.EmptyState
+import com.example.splitshare.ui.components.InitialAvatar
+import com.example.splitshare.ui.components.SyncStatusBadge
+import com.example.splitshare.ui.theme.SplitShareColors
 import com.example.splitshare.viewmodel.AppViewModelProvider
 import com.example.splitshare.viewmodel.GroupDetailTab
 import com.example.splitshare.viewmodel.GroupDetailViewModel
@@ -62,7 +70,7 @@ fun GroupDetailScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(uiState.groupName) },
+                title = { Text(uiState.groupName, maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -74,9 +82,11 @@ fun GroupDetailScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddExpenseClick) {
-                Icon(Icons.Default.Add, contentDescription = "Add expense")
-            }
+            ExtendedFloatingActionButton(
+                onClick = onAddExpenseClick,
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text("Add expense") },
+            )
         },
     ) { innerPadding ->
         Column(
@@ -100,24 +110,33 @@ fun GroupDetailScreen(
             when (uiState.selectedTab) {
                 GroupDetailTab.TRANSACTIONS -> {
                     if (uiState.expenses.isEmpty() && !uiState.isLoading) {
-                        Text(
-                            text = "No expenses yet. Tap + to add one.",
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(24.dp),
+                        EmptyState(
+                            title = "No expenses yet",
+                            hint = "Tap \"Add expense\" to record the first one. It is saved on your phone right away, even offline.",
                         )
                     } else {
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             items(uiState.expenses, key = { it.id }) { expense ->
                                 ListItem(
-                                    headlineContent = { Text(expense.description.ifBlank { "Expense" }) },
-                                    supportingContent = {
-                                        Text("${expense.payerName} paid ${MoneyFormatter.format(expense.amountMinor)}")
+                                    headlineContent = {
+                                        Text(expense.description.ifBlank { "Expense" }, style = MaterialTheme.typography.titleMedium)
                                     },
-                                    trailingContent = { Text(expense.syncStatus.name) },
+                                    supportingContent = {
+                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text("${expense.payerName} paid")
+                                            if (expense.syncStatus != SyncStatus.SYNCED) SyncStatusBadge(expense.syncStatus)
+                                        }
+                                    },
+                                    trailingContent = {
+                                        Text(
+                                            text = MoneyFormatter.format(expense.amountMinor),
+                                            style = MaterialTheme.typography.titleMedium,
+                                        )
+                                    },
+                                    leadingContent = { InitialAvatar(name = expense.payerName, size = 40.dp) },
                                     modifier = Modifier.clickable { onExpenseClick(expense.id) },
                                 )
+                                HorizontalDivider(modifier = Modifier.padding(start = 72.dp))
                             }
                         }
                     }
@@ -127,20 +146,22 @@ fun GroupDetailScreen(
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(uiState.balances, key = { it.personId }) { balance ->
                             ListItem(
-                                headlineContent = { Text(balance.name) },
+                                headlineContent = { Text(balance.name, style = MaterialTheme.typography.titleMedium) },
+                                leadingContent = { InitialAvatar(name = balance.name, size = 40.dp) },
                                 supportingContent = {
                                     Text(
-                                        when {
+                                        text = when {
                                             balance.netMinor > 0 -> "is owed ${MoneyFormatter.format(balance.netMinor)}"
                                             balance.netMinor < 0 -> "owes ${MoneyFormatter.format(-balance.netMinor)}"
                                             else -> "settled up"
-                                        }
+                                        },
+                                        color = SplitShareColors.money(balance.netMinor),
                                     )
                                 },
                                 trailingContent = {
                                     // US12: Remind only for members who owe the current user (conditional connector S6 -> S10).
                                     if (balance.owedToMeMinor > 0) {
-                                        TextButton(onClick = { viewModel.sendReminder(balance.personId) }) { Text("Remind") }
+                                        FilledTonalButton(onClick = { viewModel.sendReminder(balance.personId) }) { Text("Remind") }
                                     }
                                 },
                             )
