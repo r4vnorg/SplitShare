@@ -84,7 +84,7 @@ class NetworkSyncService(
     }
 
     override suspend fun sendReminder(groupId: String, toPersonId: String, amountMinor: Long): Boolean = runCatching {
-        api.sendReminder(
+        networkClient.api.sendReminder(
             groupId = groupId,
             request = SendReminderRequest(toPersonId, amountMinor),
             requestId = UUID.randomUUID().toString(),
