@@ -8,6 +8,7 @@ import com.example.splitshare.data.ExpenseRepository
 import com.example.splitshare.data.GroupRepository
 import com.example.splitshare.data.local.GroupParticipantDao
 import com.example.splitshare.data.local.toEntity
+import com.example.splitshare.domain.MoneyFormatter
 import com.example.splitshare.domain.model.Expense
 import com.example.splitshare.domain.model.Group
 import com.example.splitshare.domain.model.GroupInfo
@@ -68,7 +69,8 @@ class SyncWorker(
             when (val res = syncService.syncExpense(expense)) {
                 is NetworkStatus.Success<Expense> -> {
                     expenseRepository.setExpenseSyncStatus(expense.id, SyncStatus.SYNCED)
-                    syncNotifier.notifySynced("Expense synced", "“${expense.description}” is now synced.")
+                    val label = expense.description.ifBlank { MoneyFormatter.format(expense.amountMinor) }
+                    syncNotifier.notifySynced("Expense synced", "“$label” is now synced.")
                 }
                 is NetworkStatus.Error ->
                     expenseRepository.setExpenseSyncStatus(expense.id, SyncStatus.FAILED)

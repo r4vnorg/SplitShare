@@ -513,14 +513,15 @@ app.post('/groups/:groupId/reminders', (req, res) => {
 
     withIdempotency(req, res, () => {
         const { toPersonId, amountMinor } = req.body
+        const id = randomUUID()
         try {
-            db.prepare(`INSERT INTO reminders (groupId, toPersonId, amountMinor) VALUES (?, ?, ?)`)
-                .run(req.params.groupId, toPersonId, amountMinor)
+            db.prepare(`INSERT INTO reminders (id, groupId, toPersonId, amountMinor) VALUES (?, ?, ?, ?)`)
+                .run(id, req.params.groupId, toPersonId, amountMinor)
         } catch (err) {
             sendDbError(res, err, 500, `Failed to send reminder for group ${req.params.groupId}`);
             return { status: 500, body: null }
         }
-        return { status: 201, body: { groupId: req.params.groupId, toPersonId, amountMinor } }
+        return { status: 201, body: { id, groupId: req.params.groupId, toPersonId, amountMinor } }
     })
 })
 
